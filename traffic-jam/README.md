@@ -66,7 +66,7 @@ scripts/ssr-smoke.tsx 10 проверок рендера меню и уровн�
 ```
 
 Репозиторий: <https://github.com/Irichi-star/projects> (папка `traffic-jam` в рабочей
-папке `D:\PROJECTS`).
+папке `D:\PROJECTS`). Игра онлайн: <https://irichi-star.github.io/projects/>.
 
 ## Команды
 

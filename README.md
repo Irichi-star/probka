@@ -5,9 +5,9 @@
 
 ## Что здесь лежит
 
-| Папка | Проект | Стек | Статус |
-| --- | --- | --- | --- |
-| `traffic-jam/` | «ПРОБКА» — головоломка с парковкой под Яндекс Игры | React 18 + Vite 6 + TypeScript | Готово к загрузке в черновик Консоли разработчика |
+| Папка | Проект | Стек | Играть | Статус |
+| --- | --- | --- | --- | --- |
+| `traffic-jam/` | «ПРОБКА» — головоломка с парковкой под Яндекс Игры | React 18 + Vite 6 + TypeScript | <https://irichi-star.github.io/projects/> | Готово к загрузке в черновик Консоли разработчика |
 
 Отдельные репозитории, которые пока живут вне этой папки:
 
@@ -54,8 +54,14 @@ npm run build    # dist/ для загрузки в Яндекс Игры
 ## Автодеплой игры на GitHub Pages
 
 `.github/workflows/pages.yml` собирает `traffic-jam/dist` при каждом пуше в `main`
-и выкладывает на GitHub Pages — удобно проверять игру с телефона.
-После первого пуша включите Pages: **Settings → Pages → Source: GitHub Actions**.
+(и по кнопке Run workflow): `npm ci` → `npm test` → `npm run smoke` → `npm run build`
+→ публикация артефакта на GitHub Pages.
+
+- Игра онлайн: <https://irichi-star.github.io/projects/>
+- Workflow: <https://github.com/Irichi-star/projects/actions/workflows/pages.yml>
+
+Pages уже включён (Settings → Pages → Source: GitHub Actions). Сборка использует
+относительные пути, поэтому нормально живёт в подпапке `/projects/`.
 
 ## Архив прошлых рабочих файлов
 
