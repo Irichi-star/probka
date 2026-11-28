@@ -1,13 +1,13 @@
 # Рабочая папка проектов
 
 Все проекты в одном месте: **один проект = одна папка**. Репозиторий на GitHub:
-<https://github.com/Irichi-star/projects>
+<https://github.com/Irichi-star/probka>
 
 ## Что здесь лежит
 
 | Папка | Проект | Стек | Играть | Статус |
 | --- | --- | --- | --- | --- |
-| `traffic-jam/` | «ПРОБКА» — головоломка с парковкой под Яндекс Игры | React 18 + Vite 6 + TypeScript | <https://irichi-star.github.io/projects/> | Готово к загрузке в черновик Консоли разработчика |
+| `traffic-jam/` | «ПРОБКА» — головоломка с парковкой под Яндекс Игры | React 18 + Vite 6 + TypeScript | <https://irichi-star.github.io/probka/> | Готово к загрузке в черновик Консоли разработчика |
 
 Отдельные репозитории, которые пока живут вне этой папки:
 
@@ -57,8 +57,8 @@ npm run build    # dist/ для загрузки в Яндекс Игры
 (и по кнопке Run workflow): `npm ci` → `npm test` → `npm run smoke` → `npm run build`
 → публикация артефакта на GitHub Pages.
 
-- Игра онлайн: <https://irichi-star.github.io/projects/>
-- Workflow: <https://github.com/Irichi-star/projects/actions/workflows/pages.yml>
+- Игра онлайн: <https://irichi-star.github.io/probka/>
+- Workflow: <https://github.com/Irichi-star/probka/actions/workflows/pages.yml>
 
 Pages уже включён (Settings → Pages → Source: GitHub Actions). Сборка использует
 относительные пути, поэтому нормально живёт в подпапке `/projects/`.

@@ -65,8 +65,8 @@ scripts/logic-test.ts 65 проверок логики (Node исполняет 
 scripts/ssr-smoke.tsx 10 проверок рендера меню и уровня через react-dom/server
 ```
 
-Репозиторий: <https://github.com/Irichi-star/projects> (папка `traffic-jam` в рабочей
-папке `D:\PROJECTS`). Игра онлайн: <https://irichi-star.github.io/projects/>.
+Репозиторий: <https://github.com/Irichi-star/probka> (папка `traffic-jam` в рабочей
+папке `D:\PROJECTS`). Игра онлайн: <https://irichi-star.github.io/probka/>.
 
 ## Команды
 
