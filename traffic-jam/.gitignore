@@ -2,5 +2,6 @@ node_modules
 dist
 .smoke
 *.local
+*.zip
 .idea
 .vscode

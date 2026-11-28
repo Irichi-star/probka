@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { fmt, useI18n } from '../lib/i18n';
 import type { Progress } from '../lib/progress';
 import { starsOf, totalStars } from '../lib/progress';
 
@@ -12,6 +13,7 @@ const MAX_LEVEL_CHIPS = 24;
 
 export default function MenuScreen({ progress, onPlay, onReset }: Props) {
   const [rulesOpen, setRulesOpen] = useState(false);
+  const { t } = useI18n();
 
   const levelChips = useMemo(() => {
     const last = Math.max(1, progress.level);
@@ -26,36 +28,36 @@ export default function MenuScreen({ progress, onPlay, onReset }: Props) {
   return (
     <div className="menu">
       <div className="menu__hero">
-        <span className="menu__badge">головоломка</span>
+        <span className="menu__badge">{t('menu.badge')}</span>
         <h1 className="menu__title">
           ПРО<span>БКА</span>
         </h1>
-        <p className="menu__lead">
-          Разгрузите площадку: машина уезжает только тогда, когда путь до края свободен.
-        </p>
+        <p className="menu__lead">{t('menu.lead')}</p>
       </div>
 
       <button type="button" className="btn btn--primary btn--wide" onClick={() => onPlay(progress.level)}>
-        {progress.level === 1 && progress.solved === 0 ? 'Начать' : `Продолжить · уровень ${progress.level}`}
+        {progress.level === 1 && progress.solved === 0
+          ? t('menu.start')
+          : fmt(t('menu.continue'), { n: progress.level })}
       </button>
 
       <div className="menu__stats">
         <div className="stat">
           <span className="stat__value">{progress.level}</span>
-          <span className="stat__label">уровень</span>
+          <span className="stat__label">{t('stat.level')}</span>
         </div>
         <div className="stat">
           <span className="stat__value">{totalStars(progress)}</span>
-          <span className="stat__label">звёзд</span>
+          <span className="stat__label">{t('stat.stars')}</span>
         </div>
         <div className="stat">
           <span className="stat__value">{progress.solved}</span>
-          <span className="stat__label">пройдено</span>
+          <span className="stat__label">{t('stat.solved')}</span>
         </div>
       </div>
 
       <section className="menu__levels">
-        <h2 className="menu__section-title">Уровни</h2>
+        <h2 className="menu__section-title">{t('menu.levelsTitle')}</h2>
         <div className="levels">
           {levelChips.map((chip) => (
             <button
@@ -63,7 +65,11 @@ export default function MenuScreen({ progress, onPlay, onReset }: Props) {
               type="button"
               className={chip.level === progress.level ? 'level level--current' : 'level'}
               onClick={() => onPlay(chip.level)}
-              aria-label={`Уровень ${chip.level}${chip.stars > 0 ? `, звёзд: ${chip.stars}` : ''}`}
+              aria-label={
+                chip.stars > 0
+                  ? fmt(t('menu.levelAria'), { n: chip.level, s: chip.stars })
+                  : fmt(t('hud.level'), { n: chip.level })
+              }
             >
               <span className="level__num">{chip.level}</span>
               <span className="level__stars">{chip.stars > 0 ? '★'.repeat(chip.stars) : ''}</span>
@@ -79,30 +85,30 @@ export default function MenuScreen({ progress, onPlay, onReset }: Props) {
           onClick={() => setRulesOpen((value) => !value)}
           aria-expanded={rulesOpen}
         >
-          Как играть {rulesOpen ? '▴' : '▾'}
+          {t('menu.rulesToggle')} {rulesOpen ? '▴' : '▾'}
         </button>
         {rulesOpen && (
           <ul className="rules">
-            <li>Нажмите на машину — она поедет вперёд и уедет за край, если дорога свободна.</li>
-            <li>Если на пути стоит другая машина, она дрогнет и останется на месте.</li>
-            <li>Задача — освободить всю площадку, снимая машины в правильном порядке.</li>
-            <li>Звёзды: 3 — без промахов и подсказок, 2 — почти чисто, 1 — за прохождение.</li>
-            <li>Кнопки сверху: отменить ход, подсказать доступные машины, начать заново.</li>
-            <li>Горячие клавиши на компьютере: R — заново, Z — отмена, H — подсказка, Esc — меню.</li>
+            <li>{t('rules.1')}</li>
+            <li>{t('rules.2')}</li>
+            <li>{t('rules.3')}</li>
+            <li>{t('rules.4')}</li>
+            <li>{t('rules.5')}</li>
+            <li>{t('rules.6')}</li>
           </ul>
         )}
       </section>
 
       <footer className="menu__footer">
-        <p>Прогресс сохраняется автоматически и не требует входа в аккаунт.</p>
+        <p>{t('menu.footer')}</p>
         <button
           type="button"
           className="menu__reset"
           onClick={() => {
-            if (window.confirm('Сбросить прогресс и начать с первого уровня?')) onReset();
+            if (window.confirm(t('menu.resetConfirm'))) onReset();
           }}
         >
-          Сбросить прогресс
+          {t('menu.reset')}
         </button>
       </footer>
     </div>

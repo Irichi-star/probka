@@ -32,6 +32,8 @@ export type YandexSdk = {
   };
   getPlayer?: (options?: { scopes: boolean }) => Promise<YandexPlayer>;
   environment?: { i18n?: { lang?: string } };
+  on?: (event: string, callback: () => void) => void;
+  off?: (event: string, callback: () => void) => void;
 };
 
 type YandexGlobal = {
@@ -100,6 +102,11 @@ export function sdkGameplayStart(sdk: YandexSdk | null): void {
 
 export function sdkGameplayStop(sdk: YandexSdk | null): void {
   sdk?.features?.GameplayAPI?.stop?.();
+}
+
+/** Язык интерфейса Яндекс Игр (ISO 639-1), если SDK доступен. */
+export function getSdkLang(sdk: YandexSdk | null): string | undefined {
+  return sdk?.environment?.i18n?.lang;
 }
 
 /** Показ межстраничной рекламы. Резолвится после закрытия блока. */

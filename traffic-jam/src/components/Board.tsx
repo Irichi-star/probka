@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Board as BoardModel, Car } from '../lib/board';
-import { carLabel, exitShiftPct, isHorizontal } from '../lib/board';
+import { exitShiftPct, isHorizontal } from '../lib/board';
+import { carLabel, useI18n } from '../lib/i18n';
 
 export type LeavingCar = { car: Car; nonce: number };
 
@@ -54,6 +55,7 @@ function CarButton({
   onTap: (car: Car) => void;
 }) {
   const classes = ['car', `car--c${car.color % 6}`, `car--${car.dir}`];
+  const { lang } = useI18n();
   if (isHorizontal(car)) classes.push('car--h');
   if (leaving) classes.push('car--leaving');
   if (hinted) classes.push('car--hinted');
@@ -64,7 +66,7 @@ function CarButton({
       type="button"
       className={classes.join(' ')}
       style={carStyle(board, car, leaving)}
-      aria-label={carLabel(car)}
+      aria-label={carLabel(lang, car)}
       tabIndex={leaving ? -1 : 0}
       disabled={disabled || leaving}
       onClick={() => onTap(car)}

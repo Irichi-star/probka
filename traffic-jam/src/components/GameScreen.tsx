@@ -10,6 +10,7 @@ import {
   undoMove,
   type Car,
 } from '../lib/board';
+import { fmt, useI18n } from '../lib/i18n';
 
 type Props = {
   level: number;
@@ -17,6 +18,7 @@ type Props = {
   onWin: (level: number, stars: number, timeMs: number) => void;
   onNext: () => void;
   onExit: () => void;
+  onRestart: () => void;
 };
 
 function formatTime(ms: number): string {
@@ -26,7 +28,7 @@ function formatTime(ms: number): string {
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
-export default function GameScreen({ level, bestStars, onWin, onNext, onExit }: Props) {
+export default function GameScreen({ level, bestStars, onWin, onNext, onExit, onRestart }: Props) {
   const [board, setBoard] = useState(() => generateLevel(level));
   const [leaving, setLeaving] = useState<LeavingCar[]>([]);
   const [history, setHistory] = useState<Car[]>([]);
@@ -111,6 +113,7 @@ export default function GameScreen({ level, bestStars, onWin, onNext, onExit }: 
   }, [board, result]);
 
   const restart = useCallback(() => {
+    onRestart();
     const fresh = generateLevel(level);
     setBoard(fresh);
     setLeaving([]);
@@ -124,7 +127,7 @@ export default function GameScreen({ level, bestStars, onWin, onNext, onExit }: 
     startedAt.current = performance.now();
     reportingRef.current = false;
     totalCars.current = fresh.cars.length;
-  }, [level]);
+  }, [level, onRestart]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -138,19 +141,20 @@ export default function GameScreen({ level, bestStars, onWin, onNext, onExit }: 
     return () => window.removeEventListener('keydown', onKey);
   }, [hint, onExit, restart, undo]);
 
+  const { t } = useI18n();
   const left = board.cars.length;
   const progressPct = totalCars.current > 0 ? ((totalCars.current - left) / totalCars.current) * 100 : 0;
 
   return (
     <div className="game">
       <header className="hud">
-        <button type="button" className="hud__icon" onClick={onExit} aria-label="В меню">
+        <button type="button" className="hud__icon" onClick={onExit} aria-label={t('hud.menu')}>
           ‹
         </button>
         <div className="hud__info">
-          <span className="hud__level">Уровень {level}</span>
+          <span className="hud__level">{fmt(t('hud.level'), { n: level })}</span>
           <span className="hud__sub">
-            {left} из {totalCars.current} машин · {formatTime(elapsed)}
+            {fmt(t('hud.sub'), { left, total: totalCars.current, time: formatTime(elapsed) })}
           </span>
         </div>
         <div className="hud__actions">
@@ -159,14 +163,14 @@ export default function GameScreen({ level, bestStars, onWin, onNext, onExit }: 
             className="hud__icon"
             onClick={undo}
             disabled={history.length === 0}
-            aria-label="Отменить ход"
+            aria-label={t('hud.undo')}
           >
             ↶
           </button>
-          <button type="button" className="hud__icon" onClick={hint} aria-label="Подсказка">
+          <button type="button" className="hud__icon" onClick={hint} aria-label={t('hud.hint')}>
             ?
           </button>
-          <button type="button" className="hud__icon" onClick={restart} aria-label="Заново">
+          <button type="button" className="hud__icon" onClick={restart} aria-label={t('hud.restart')}>
             ⟳
           </button>
         </div>
@@ -189,16 +193,16 @@ export default function GameScreen({ level, bestStars, onWin, onNext, onExit }: 
 
       <p className="game__tip">
         {level === 1
-          ? 'Нажмите на машину — она уедет, если путь до края свободен.'
-          : `Лучший результат: ${bestStars > 0 ? '★'.repeat(bestStars) : '—'}`}
+          ? t('tip.first')
+          : fmt(t('tip.best'), { stars: bestStars > 0 ? '★'.repeat(bestStars) : '—' })}
       </p>
 
       {result && (
         <div className="overlay" role="dialog" aria-modal="true">
           <div className="overlay__card">
-            <span className="overlay__eyebrow">Уровень {level}</span>
-            <h2 className="overlay__title">Площадка свободна!</h2>
-            <div className="stars" aria-label={`Звёзд: ${result.stars} из 3`}>
+            <span className="overlay__eyebrow">{fmt(t('hud.level'), { n: level })}</span>
+            <h2 className="overlay__title">{t('overlay.title')}</h2>
+            <div className="stars" aria-label={fmt(t('overlay.starsAria'), { n: result.stars })}>
               {[1, 2, 3].map((index) => (
                 <span key={index} className={index <= result.stars ? 'star star--on' : 'star'}>
                   ★
@@ -207,27 +211,27 @@ export default function GameScreen({ level, bestStars, onWin, onNext, onExit }: 
             </div>
             <dl className="overlay__stats">
               <div>
-                <dt>Время</dt>
+                <dt>{t('overlay.time')}</dt>
                 <dd>{formatTime(result.timeMs)}</dd>
               </div>
               <div>
-                <dt>Промахи</dt>
+                <dt>{t('overlay.misses')}</dt>
                 <dd>{blocked}</dd>
               </div>
               <div>
-                <dt>Подсказки</dt>
+                <dt>{t('overlay.hints')}</dt>
                 <dd>{hints}</dd>
               </div>
             </dl>
             <div className="overlay__actions">
               <button type="button" className="btn btn--primary" onClick={onNext}>
-                Дальше
+                {t('overlay.next')}
               </button>
               <button type="button" className="btn" onClick={restart}>
-                Заново
+                {t('overlay.restart')}
               </button>
               <button type="button" className="btn btn--ghost" onClick={onExit}>
-                В меню
+                {t('overlay.menu')}
               </button>
             </div>
           </div>

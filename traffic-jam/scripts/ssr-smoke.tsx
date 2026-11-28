@@ -27,7 +27,14 @@ check('в меню есть кнопка старта', menu.includes('Нача�
 check('в меню есть блок уровней', menu.includes('level__num'));
 
 const game = renderToString(
-  <GameScreen level={1} bestStars={0} onWin={() => {}} onNext={() => {}} onExit={() => {}} />,
+  <GameScreen
+    level={1}
+    bestStars={0}
+    onWin={() => {}}
+    onNext={() => {}}
+    onExit={() => {}}
+    onRestart={() => {}}
+  />,
 );
 check('уровень рендерится', game.includes('class="board"'));
 check('на площадке есть машины', game.includes('class="car '), 'машин нет');
