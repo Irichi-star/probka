@@ -1,0 +1,23 @@
+# зависимости и сборки
+node_modules/
+dist/
+build/
+.smoke/
+*.tsbuildinfo
+
+# локальные настройки и секреты
+*.local
+.env
+.env.*
+!.env.example
+
+# редакторы и ОС
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# временные файлы и логи
+*.log
+_scratch/

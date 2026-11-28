@@ -1,0 +1,239 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Board, { type LeavingCar } from './Board';
+import {
+  applyMove,
+  canMove,
+  generateLevel,
+  isSolved,
+  movableCars,
+  starsFor,
+  undoMove,
+  type Car,
+} from '../lib/board';
+
+type Props = {
+  level: number;
+  bestStars: number;
+  onWin: (level: number, stars: number, timeMs: number) => void;
+  onNext: () => void;
+  onExit: () => void;
+};
+
+function formatTime(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
+export default function GameScreen({ level, bestStars, onWin, onNext, onExit }: Props) {
+  const [board, setBoard] = useState(() => generateLevel(level));
+  const [leaving, setLeaving] = useState<LeavingCar[]>([]);
+  const [history, setHistory] = useState<Car[]>([]);
+  const [blocked, setBlocked] = useState(0);
+  const [hints, setHints] = useState(0);
+  const [hintIds, setHintIds] = useState<number[]>([]);
+  const [shakeId, setShakeId] = useState<number | null>(null);
+  const [result, setResult] = useState<{ stars: number; timeMs: number } | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+
+  const startedAt = useRef(performance.now());
+  const nonceRef = useRef(0);
+  const reportingRef = useRef(false);
+  const shakeTimer = useRef<number | null>(null);
+  const totalCars = useRef(board.cars.length);
+
+  useEffect(() => {
+    if (result) return undefined;
+    const timer = window.setInterval(() => setElapsed(performance.now() - startedAt.current), 500);
+    return () => window.clearInterval(timer);
+  }, [result]);
+
+  useEffect(() => {
+    if (leaving.length === 0) return undefined;
+    const timer = window.setTimeout(() => setLeaving([]), 360);
+    return () => window.clearTimeout(timer);
+  }, [leaving]);
+
+  useEffect(
+    () => () => {
+      if (shakeTimer.current) window.clearTimeout(shakeTimer.current);
+    },
+    [],
+  );
+
+  const finish = useCallback(
+    (blockedCount: number, hintCount: number) => {
+      if (reportingRef.current) return;
+      reportingRef.current = true;
+      const timeMs = Math.round(performance.now() - startedAt.current);
+      const stars = starsFor(blockedCount, hintCount);
+      setResult({ stars, timeMs });
+      onWin(level, stars, timeMs);
+    },
+    [level, onWin],
+  );
+
+  const tap = useCallback(
+    (car: Car) => {
+      if (result) return;
+      if (!canMove(board, car.id)) {
+        setBlocked((value) => value + 1);
+        setShakeId(car.id);
+        if (shakeTimer.current) window.clearTimeout(shakeTimer.current);
+        shakeTimer.current = window.setTimeout(() => setShakeId(null), 340);
+        return;
+      }
+
+      const next = applyMove(board, car.id);
+      nonceRef.current += 1;
+      setLeaving((list) => [...list, { car, nonce: nonceRef.current }]);
+      setHistory((list) => [...list, car]);
+      setHintIds([]);
+      setBoard(next);
+      if (isSolved(next)) finish(blocked, hints);
+    },
+    [board, blocked, finish, hints, result],
+  );
+
+  const undo = useCallback(() => {
+    if (result || history.length === 0) return;
+    const car = history[history.length - 1];
+    setHistory(history.slice(0, -1));
+    setBoard((current) => undoMove(current, car));
+    setLeaving([]);
+  }, [history, result]);
+
+  const hint = useCallback(() => {
+    if (result) return;
+    setHintIds(movableCars(board).map((car) => car.id));
+    setHints((value) => value + 1);
+  }, [board, result]);
+
+  const restart = useCallback(() => {
+    const fresh = generateLevel(level);
+    setBoard(fresh);
+    setLeaving([]);
+    setHistory([]);
+    setBlocked(0);
+    setHints(0);
+    setHintIds([]);
+    setShakeId(null);
+    setResult(null);
+    setElapsed(0);
+    startedAt.current = performance.now();
+    reportingRef.current = false;
+    totalCars.current = fresh.cars.length;
+  }, [level]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      if (key === 'r' || key === 'к') restart();
+      else if (key === 'z' || key === 'я') undo();
+      else if (key === 'h' || key === 'р') hint();
+      else if (key === 'escape') onExit();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [hint, onExit, restart, undo]);
+
+  const left = board.cars.length;
+  const progressPct = totalCars.current > 0 ? ((totalCars.current - left) / totalCars.current) * 100 : 0;
+
+  return (
+    <div className="game">
+      <header className="hud">
+        <button type="button" className="hud__icon" onClick={onExit} aria-label="В меню">
+          ‹
+        </button>
+        <div className="hud__info">
+          <span className="hud__level">Уровень {level}</span>
+          <span className="hud__sub">
+            {left} из {totalCars.current} машин · {formatTime(elapsed)}
+          </span>
+        </div>
+        <div className="hud__actions">
+          <button
+            type="button"
+            className="hud__icon"
+            onClick={undo}
+            disabled={history.length === 0}
+            aria-label="Отменить ход"
+          >
+            ↶
+          </button>
+          <button type="button" className="hud__icon" onClick={hint} aria-label="Подсказка">
+            ?
+          </button>
+          <button type="button" className="hud__icon" onClick={restart} aria-label="Заново">
+            ⟳
+          </button>
+        </div>
+      </header>
+
+      <div className="game__bar" aria-hidden="true">
+        <span className="game__bar-fill" style={{ width: `${progressPct}%` }} />
+      </div>
+
+      <div className="game__stage">
+        <Board
+          board={board}
+          leaving={leaving}
+          hintIds={hintIds}
+          shakeId={shakeId}
+          disabled={Boolean(result)}
+          onTap={tap}
+        />
+      </div>
+
+      <p className="game__tip">
+        {level === 1
+          ? 'Нажмите на машину — она уедет, если путь до края свободен.'
+          : `Лучший результат: ${bestStars > 0 ? '★'.repeat(bestStars) : '—'}`}
+      </p>
+
+      {result && (
+        <div className="overlay" role="dialog" aria-modal="true">
+          <div className="overlay__card">
+            <span className="overlay__eyebrow">Уровень {level}</span>
+            <h2 className="overlay__title">Площадка свободна!</h2>
+            <div className="stars" aria-label={`Звёзд: ${result.stars} из 3`}>
+              {[1, 2, 3].map((index) => (
+                <span key={index} className={index <= result.stars ? 'star star--on' : 'star'}>
+                  ★
+                </span>
+              ))}
+            </div>
+            <dl className="overlay__stats">
+              <div>
+                <dt>Время</dt>
+                <dd>{formatTime(result.timeMs)}</dd>
+              </div>
+              <div>
+                <dt>Промахи</dt>
+                <dd>{blocked}</dd>
+              </div>
+              <div>
+                <dt>Подсказки</dt>
+                <dd>{hints}</dd>
+              </div>
+            </dl>
+            <div className="overlay__actions">
+              <button type="button" className="btn btn--primary" onClick={onNext}>
+                Дальше
+              </button>
+              <button type="button" className="btn" onClick={restart}>
+                Заново
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={onExit}>
+                В меню
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+

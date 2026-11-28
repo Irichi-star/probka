@@ -1,0 +1,125 @@
+import type { CSSProperties } from 'react';
+import type { Board as BoardModel, Car } from '../lib/board';
+import { carLabel, exitShiftPct, isHorizontal } from '../lib/board';
+
+export type LeavingCar = { car: Car; nonce: number };
+
+type Props = {
+  board: BoardModel;
+  leaving: LeavingCar[];
+  hintIds: number[];
+  shakeId: number | null;
+  disabled: boolean;
+  onTap: (car: Car) => void;
+};
+
+function carStyle(board: BoardModel, car: Car, leaving: boolean): CSSProperties {
+  const horizontal = isHorizontal(car);
+  const style: Record<string, string | number> = {
+    top: `${(car.row / board.rows) * 100}%`,
+    left: `${(car.col / board.cols) * 100}%`,
+    width: `${((horizontal ? car.len : 1) / board.cols) * 100}%`,
+    height: `${((horizontal ? 1 : car.len) / board.rows) * 100}%`,
+  };
+
+  if (leaving) {
+    const shift = exitShiftPct(board, car);
+    if (car.dir === 'right' || car.dir === 'left') {
+      style['--dx'] = `${shift}%`;
+      style['--dy'] = '0%';
+    } else {
+      style['--dx'] = '0%';
+      style['--dy'] = `${shift}%`;
+    }
+  }
+
+  return style as CSSProperties;
+}
+
+function CarButton({
+  board,
+  car,
+  leaving,
+  hinted,
+  shaking,
+  disabled,
+  onTap,
+}: {
+  board: BoardModel;
+  car: Car;
+  leaving: boolean;
+  hinted: boolean;
+  shaking: boolean;
+  disabled: boolean;
+  onTap: (car: Car) => void;
+}) {
+  const classes = ['car', `car--c${car.color % 6}`, `car--${car.dir}`];
+  if (isHorizontal(car)) classes.push('car--h');
+  if (leaving) classes.push('car--leaving');
+  if (hinted) classes.push('car--hinted');
+  if (shaking) classes.push('car--shake');
+
+  return (
+    <button
+      type="button"
+      className={classes.join(' ')}
+      style={carStyle(board, car, leaving)}
+      aria-label={carLabel(car)}
+      tabIndex={leaving ? -1 : 0}
+      disabled={disabled || leaving}
+      onClick={() => onTap(car)}
+    >
+      <span className="car__body">
+        <span className="car__glass" />
+        <span className="car__light" />
+        <span className="car__light car__light--back" />
+      </span>
+    </button>
+  );
+}
+
+export default function Board({ board, leaving, hintIds, shakeId, disabled, onTap }: Props) {
+  const cells = [];
+  for (let row = 0; row < board.rows; row += 1) {
+    for (let col = 0; col < board.cols; col += 1) {
+      cells.push(<div className="cell" key={`cell-${row}-${col}`} />);
+    }
+  }
+
+  return (
+    <div
+      className="board"
+      style={{ '--cols': board.cols, '--rows': board.rows } as CSSProperties}
+    >
+      <div className="board__grid" aria-hidden="true">
+        {cells}
+      </div>
+
+      {board.cars.map((car) => (
+        <CarButton
+          key={car.id}
+          board={board}
+          car={car}
+          leaving={false}
+          hinted={hintIds.includes(car.id)}
+          shaking={shakeId === car.id}
+          disabled={disabled}
+          onTap={onTap}
+        />
+      ))}
+
+      {leaving.map(({ car, nonce }) => (
+        <CarButton
+          key={`leaving-${nonce}`}
+          board={board}
+          car={car}
+          leaving
+          hinted={false}
+          shaking={false}
+          disabled
+          onTap={onTap}
+        />
+      ))}
+    </div>
+  );
+}
