@@ -62,6 +62,10 @@ const dict: Record<string, Row> = {
     ru: 'Горячие клавиши на компьютере: R — заново, Z — отмена, H — подсказка, Esc — меню.',
     en: 'Desktop hotkeys: R — restart, Z — undo, H — hint, Esc — menu.',
   },
+  'rules.7': {
+    ru: 'Собирайте звёздочки на пути машин — за все звёздочки бонус к рейтингу.',
+    en: 'Collect the stars on the cars’ path — collecting all gives a rating bonus.',
+  },
   'menu.footer': {
     ru: 'Прогресс сохраняется автоматически и не требует входа в аккаунт.',
     en: 'Progress is saved automatically and doesn’t require sign-in.',
@@ -78,6 +82,7 @@ const dict: Record<string, Row> = {
   'hud.undo': { ru: 'Отменить ход', en: 'Undo' },
   'hud.hint': { ru: 'Подсказка', en: 'Hint' },
   'hud.restart': { ru: 'Заново', en: 'Restart' },
+  'hud.starsAria': { ru: 'Звёздочек собрано: {n} из {t}', en: 'Stars collected: {n} of {t}' },
 
   'tip.first': {
     ru: 'Нажмите на машину — она уедет, если путь до края свободен.',
@@ -86,6 +91,8 @@ const dict: Record<string, Row> = {
   'tip.best': { ru: 'Лучший результат: {stars}', en: 'Best result: {stars}' },
 
   'overlay.title': { ru: 'Площадка свободна!', en: 'Lot is clear!' },
+  'overlay.collected': { ru: 'Звёздочки: {n} из {t}', en: 'Stars: {n} of {t}' },
+  'overlay.allStars': { ru: 'Все звёздочки собраны!', en: 'All stars collected!' },
   'overlay.starsAria': { ru: 'Звёзд: {n} из 3', en: 'Stars: {n} of 3' },
   'overlay.time': { ru: 'Время', en: 'Time' },
   'overlay.misses': { ru: 'Промахи', en: 'Misses' },

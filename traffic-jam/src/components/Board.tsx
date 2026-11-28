@@ -21,6 +21,7 @@ function carStyle(board: BoardModel, car: Car, leaving: boolean): CSSProperties 
     left: `${(car.col / board.cols) * 100}%`,
     width: `${((horizontal ? car.len : 1) / board.cols) * 100}%`,
     height: `${((horizontal ? 1 : car.len) / board.rows) * 100}%`,
+    '--tilt': `${((car.id % 3) - 1) * 1.2}deg`,
   };
 
   if (leaving) {
@@ -72,9 +73,13 @@ function CarButton({
       onClick={() => onTap(car)}
     >
       <span className="car__body">
-        <span className="car__glass" />
-        <span className="car__light" />
-        <span className="car__light car__light--back" />
+        <span className="car__face" aria-hidden="true">
+          <span className="car__eyes">
+            <span className="car__eye" />
+            <span className="car__eye" />
+          </span>
+          <span className="car__mouth" />
+        </span>
       </span>
     </button>
   );
@@ -96,6 +101,25 @@ export default function Board({ board, leaving, hintIds, shakeId, disabled, onTa
       <div className="board__grid" aria-hidden="true">
         {cells}
       </div>
+
+      {(board.stars ?? []).map((star) => (
+        <span
+          key={`star-${star.id}`}
+          className="pickup"
+          style={
+            {
+              top: `${(star.row / board.rows) * 100}%`,
+              left: `${(star.col / board.cols) * 100}%`,
+              width: `${100 / board.cols}%`,
+              height: `${100 / board.rows}%`,
+            } as CSSProperties
+          }
+        >
+          <span className="pickup__star" aria-hidden="true">
+            ★
+          </span>
+        </span>
+      ))}
 
       {board.cars.map((car) => (
         <CarButton

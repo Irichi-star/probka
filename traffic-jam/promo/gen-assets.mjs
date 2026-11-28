@@ -56,6 +56,24 @@ function roundRect(c, x0, y0, x1, y1, rad, color) {
   }
 }
 
+function circle(c, cx, cy, r, color) {
+  const X = Math.round(cx), Y = Math.round(cy), R = Math.round(r);
+  for (let y = -R; y <= R; y += 1) {
+    for (let x = -R; x <= R; x += 1) {
+      if (x * x + y * y <= R * R) set(c, X + x, Y + y, color[0], color[1], color[2]);
+    }
+  }
+}
+
+function diamond(c, cx, cy, r, color) {
+  const X = Math.round(cx), Y = Math.round(cy), R = Math.round(r);
+  for (let y = -R; y <= R; y += 1) {
+    for (let x = -R; x <= R; x += 1) {
+      if (Math.abs(x) + Math.abs(y) <= R) set(c, X + x, Y + y, color[0], color[1], color[2]);
+    }
+  }
+}
+
 function drawCar(c, board, car, x0, y0, cell) {
   const horizontal = car.dir === 'right' || car.dir === 'left';
   const wpx = horizontal ? cell * car.len : cell;
@@ -77,6 +95,26 @@ function drawCar(c, board, car, x0, y0, cell) {
   const lx = horizontal ? px0 + wpx - gap - cell * 0.3 : px0 + cell * 0.5;
   const ly = horizontal ? py0 + cell * 0.5 : py0 + hpx - gap - cell * 0.3;
   fill(c, lx - 2, ly - 2, lx + 3, ly + 3, LIGHT);
+
+  // мордочка: глаза и улыбка
+  const cx = px0 + wpx / 2;
+  const cy = py0 + hpx / 2;
+  const unit = Math.min(wpx, hpx);
+  const eyeR = unit * 0.085;
+  const eyeGap = unit * 0.2;
+  const eyeY = cy - unit * 0.04;
+  circle(c, cx - eyeGap, eyeY, eyeR, [0x2a, 0x1c, 0x10]);
+  circle(c, cx + eyeGap, eyeY, eyeR, [0x2a, 0x1c, 0x10]);
+  const glint = Math.max(1, Math.round(eyeR * 0.32));
+  circle(c, cx - eyeGap - eyeR * 0.3, eyeY - eyeR * 0.3, glint, [0xff, 0xff, 0xff]);
+  circle(c, cx + eyeGap - eyeR * 0.3, eyeY - eyeR * 0.3, glint, [0xff, 0xff, 0xff]);
+  const mouthR = unit * 0.16;
+  const mouthY = Math.round(cy + unit * 0.16);
+  for (let y = 0; y <= mouthR; y += 1) {
+    for (let x = -mouthR; x <= mouthR; x += 1) {
+      if (x * x + y * y <= mouthR * mouthR) set(c, Math.round(cx + x), mouthY + y, 0x2a, 0x1c, 0x10);
+    }
+  }
 }
 
 function renderBoard(c, board, cx, cy, maxW, maxH, pad) {
@@ -92,6 +130,12 @@ function renderBoard(c, board, cx, cy, maxW, maxH, pad) {
   for (let j = 1; j < board.rows; j += 1) {
     const y = Math.round(y0 + j * cell);
     fill(c, x0, y, x0 + bw, y + 1, CELL_LINE);
+  }
+  for (const star of board.stars ?? []) {
+    const sx = x0 + (star.col + 0.5) * cell;
+    const sy = y0 + (star.row + 0.5) * cell;
+    diamond(c, sx, sy, cell * 0.24, [0xff, 0xd2, 0x3f]);
+    diamond(c, sx, sy, cell * 0.11, [0xff, 0xef, 0xa8]);
   }
   for (const car of board.cars) drawCar(c, board, car, x0, y0, cell);
 }

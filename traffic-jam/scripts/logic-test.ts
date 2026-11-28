@@ -13,6 +13,7 @@ import {
   levelConfig,
   movableCars,
   occupancy,
+  pathStars,
   solveOrder,
   starsFor,
   undoMove,
@@ -185,6 +186,23 @@ equal('подсказка снижает до 2 звёзд', starsFor(0, 1), 2);
 equal('2 звезды за два промаха и подсказку', starsFor(2, 1), 2);
 equal('1 звезда за три промаха', starsFor(3, 0), 1);
 equal('1 звезда за много подсказок', starsFor(0, 3), 1);
+equal('бонус за все звёздочки не превышает 3', starsFor(0, 0, true), 3);
+equal('сбор всех звёздочек поднимает 2 до 3', starsFor(2, 1, true), 3);
+equal('сбор всех звёздочек поднимает 1 до 2', starsFor(3, 0, true), 2);
+
+const starBoard = generateLevel(3);
+const starTaken = occupancy(starBoard);
+check('звёздочки есть на поле', (starBoard.stars ?? []).length >= 1, `звёздочек=${(starBoard.stars ?? []).length}`);
+check(
+  'звёздочки не стоят на машинах',
+  (starBoard.stars ?? []).every((star) => !starTaken.has(keyOf(star.row, star.col))),
+);
+check(
+  'каждую звёздочку можно собрать',
+  (starBoard.stars ?? []).every((star) =>
+    starBoard.cars.some((item) => pathStars(starBoard, item).some((picked) => picked.id === star.id)),
+  ),
+);
 
 /* ---------- прогресс ---------- */
 

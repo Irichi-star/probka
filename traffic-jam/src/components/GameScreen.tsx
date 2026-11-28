@@ -6,9 +6,11 @@ import {
   generateLevel,
   isSolved,
   movableCars,
+  pathStars,
   starsFor,
   undoMove,
   type Car,
+  type StarPickup,
 } from '../lib/board';
 import { fmt, useI18n } from '../lib/i18n';
 
@@ -31,19 +33,21 @@ function formatTime(ms: number): string {
 export default function GameScreen({ level, bestStars, onWin, onNext, onExit, onRestart }: Props) {
   const [board, setBoard] = useState(() => generateLevel(level));
   const [leaving, setLeaving] = useState<LeavingCar[]>([]);
-  const [history, setHistory] = useState<Car[]>([]);
+  const [history, setHistory] = useState<Array<{ car: Car; collected: StarPickup[] }>>([]);
   const [blocked, setBlocked] = useState(0);
   const [hints, setHints] = useState(0);
   const [hintIds, setHintIds] = useState<number[]>([]);
   const [shakeId, setShakeId] = useState<number | null>(null);
   const [result, setResult] = useState<{ stars: number; timeMs: number } | null>(null);
   const [elapsed, setElapsed] = useState(0);
+  const [collectedStars, setCollectedStars] = useState(0);
 
   const startedAt = useRef(performance.now());
   const nonceRef = useRef(0);
   const reportingRef = useRef(false);
   const shakeTimer = useRef<number | null>(null);
   const totalCars = useRef(board.cars.length);
+  const totalStars = useRef(board.stars?.length ?? 0);
 
   useEffect(() => {
     if (result) return undefined;
@@ -65,11 +69,12 @@ export default function GameScreen({ level, bestStars, onWin, onNext, onExit, on
   );
 
   const finish = useCallback(
-    (blockedCount: number, hintCount: number) => {
+    (blockedCount: number, hintCount: number, collectedCount: number) => {
       if (reportingRef.current) return;
       reportingRef.current = true;
       const timeMs = Math.round(performance.now() - startedAt.current);
-      const stars = starsFor(blockedCount, hintCount);
+      const allCollected = collectedCount >= (totalStars.current || 0);
+      const stars = starsFor(blockedCount, hintCount, allCollected);
       setResult({ stars, timeMs });
       onWin(level, stars, timeMs);
     },
@@ -87,22 +92,42 @@ export default function GameScreen({ level, bestStars, onWin, onNext, onExit, on
         return;
       }
 
+      const pathCollected = pathStars(board, car);
       const next = applyMove(board, car.id);
+      if (pathCollected.length > 0) {
+        const ids = new Set(pathCollected.map((star) => star.id));
+        next.stars = (next.stars ?? []).filter((star) => !ids.has(star.id));
+      }
+      const newCollected = collectedStars + pathCollected.length;
+
       nonceRef.current += 1;
       setLeaving((list) => [...list, { car, nonce: nonceRef.current }]);
-      setHistory((list) => [...list, car]);
+      setHistory((list) => [...list, { car, collected: pathCollected }]);
       setHintIds([]);
+      setCollectedStars(newCollected);
       setBoard(next);
-      if (isSolved(next)) finish(blocked, hints);
+      if (isSolved(next)) finish(blocked, hints, newCollected);
     },
-    [board, blocked, finish, hints, result],
+    [board, blocked, collectedStars, finish, hints, result],
   );
 
   const undo = useCallback(() => {
     if (result || history.length === 0) return;
-    const car = history[history.length - 1];
+    const entry = history[history.length - 1];
     setHistory(history.slice(0, -1));
-    setBoard((current) => undoMove(current, car));
+    setBoard((current) => {
+      const restored = undoMove(current, entry.car);
+      if (entry.collected.length > 0) {
+        const ids = new Set(entry.collected.map((star) => star.id));
+        const stars = [
+          ...(current.stars ?? []).filter((star) => !ids.has(star.id)),
+          ...entry.collected,
+        ].sort((a, b) => a.id - b.id);
+        return { ...restored, stars };
+      }
+      return restored;
+    });
+    setCollectedStars((value) => value - entry.collected.length);
     setLeaving([]);
   }, [history, result]);
 
@@ -124,9 +149,11 @@ export default function GameScreen({ level, bestStars, onWin, onNext, onExit, on
     setShakeId(null);
     setResult(null);
     setElapsed(0);
+    setCollectedStars(0);
     startedAt.current = performance.now();
     reportingRef.current = false;
     totalCars.current = fresh.cars.length;
+    totalStars.current = fresh.stars?.length ?? 0;
   }, [level, onRestart]);
 
   useEffect(() => {
@@ -157,6 +184,12 @@ export default function GameScreen({ level, bestStars, onWin, onNext, onExit, on
             {fmt(t('hud.sub'), { left, total: totalCars.current, time: formatTime(elapsed) })}
           </span>
         </div>
+        <span
+          className="hud__stars"
+          aria-label={fmt(t('hud.starsAria'), { n: collectedStars, t: totalStars.current })}
+        >
+          ★ {collectedStars}/{totalStars.current}
+        </span>
         <div className="hud__actions">
           <button
             type="button"
@@ -209,6 +242,14 @@ export default function GameScreen({ level, bestStars, onWin, onNext, onExit, on
                 </span>
               ))}
             </div>
+            {totalStars.current > 0 && (
+              <p className="overlay__collected">
+                {fmt(t('overlay.collected'), { n: collectedStars, t: totalStars.current })}
+              </p>
+            )}
+            {totalStars.current > 0 && collectedStars >= totalStars.current && (
+              <p className="overlay__allstars">{t('overlay.allStars')}</p>
+            )}
             <dl className="overlay__stats">
               <div>
                 <dt>{t('overlay.time')}</dt>

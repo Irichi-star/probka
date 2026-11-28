@@ -22,6 +22,14 @@ export type Board = {
   cols: number;
   rows: number;
   cars: Car[];
+  /** Собираемые звёздочки на поле. Опционально — в ручных досках из тестов отсутствуют. */
+  stars?: StarPickup[];
+};
+
+export type StarPickup = {
+  id: number;
+  row: number;
+  col: number;
 };
 
 export type Cell = { row: number; col: number };
@@ -215,10 +223,31 @@ function placeCar(
   };
 }
 
+function placeStars(board: Board, rand: () => number): void {
+  const taken = occupancy(board);
+  const onPath = new Set<number>();
+  for (const car of board.cars) {
+    for (const cell of pathOf(board, car)) onPath.add(keyOf(cell.row, cell.col));
+  }
+  const candidates: Cell[] = [];
+  for (let row = 0; row < board.rows; row += 1) {
+    for (let col = 0; col < board.cols; col += 1) {
+      const key = keyOf(row, col);
+      if (!taken.has(key) && onPath.has(key)) candidates.push({ row, col });
+    }
+  }
+  const count = Math.min(candidates.length, Math.min(4, Math.max(1, Math.floor(board.cars.length / 4))));
+  for (let i = candidates.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rand() * (i + 1));
+    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+  }
+  board.stars = candidates.slice(0, count).map((cell, i) => ({ id: i + 1, row: cell.row, col: cell.col }));
+}
+
 function buildLevel(level: number, salt: number): Board {
   const cfg = levelConfig(level);
   const rand = mulberry32(hashSeed(level, salt));
-  const board: Board = { cols: BOARD_COLS, rows: cfg.rows, cars: [] };
+  const board: Board = { cols: BOARD_COLS, rows: cfg.rows, cars: [], stars: [] };
   let misses = 0;
 
   while (board.cars.length < cfg.cars && misses < 240) {
@@ -231,6 +260,8 @@ function buildLevel(level: number, salt: number): Board {
       misses += 1;
     }
   }
+
+  placeStars(board, rand);
 
   return board;
 }
@@ -251,10 +282,17 @@ export function generateLevel(level: number, seed = 0): Board {
 }
 
 /** 3 звезды — без промахов и подсказок, 2 — почти чисто, иначе 1. */
-export function starsFor(blocked: number, hints: number): number {
-  if (blocked === 0 && hints === 0) return 3;
-  if (blocked <= 2 && hints <= 1) return 2;
-  return 1;
+export function starsFor(blocked: number, hints: number, collectedAll = false): number {
+  let stars = blocked === 0 && hints === 0 ? 3 : blocked <= 2 && hints <= 1 ? 2 : 1;
+  if (collectedAll) stars = Math.min(3, stars + 1);
+  return stars;
+}
+
+/** Звёздочки, которые машина соберёт, проезжая по своему пути до края. */
+export function pathStars(board: Board, car: Car): StarPickup[] {
+  const stars = board.stars ?? [];
+  const path = pathOf(board, car);
+  return stars.filter((star) => path.some((cell) => cell.row === star.row && cell.col === star.col));
 }
 
 export function carLabel(car: Car): string {
