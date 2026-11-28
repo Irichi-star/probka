@@ -96,10 +96,16 @@ function drawCar(c, board, car, x0, y0, cell) {
   const ly = horizontal ? py0 + cell * 0.5 : py0 + hpx - gap - cell * 0.3;
   fill(c, lx - 2, ly - 2, lx + 3, ly + 3, LIGHT);
 
-  // мордочка: глаза и улыбка
-  const cx = px0 + wpx / 2;
-  const cy = py0 + hpx / 2;
+  // мордочка смотрит в сторону движения (у переднего края)
   const unit = Math.min(wpx, hpx);
+  let cx = px0 + wpx / 2;
+  let cy = py0 + hpx / 2;
+  const inset = unit * 0.44;
+  if (car.dir === 'right') cx = px0 + wpx - inset;
+  else if (car.dir === 'left') cx = px0 + inset;
+  else if (car.dir === 'down') cy = py0 + hpx - inset;
+  else cy = py0 + inset;
+
   const eyeR = unit * 0.085;
   const eyeGap = unit * 0.2;
   const eyeY = cy - unit * 0.04;
