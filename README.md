@@ -1,7 +1,6 @@
-# Рабочая папка проектов
+# Игра «ПРОБКА»
 
-Все проекты в одном месте: **один проект = одна папка**. Репозиторий на GitHub:
-<https://github.com/Irichi-star/probka>
+Репозиторий игры: <https://github.com/Irichi-star/probka>
 
 ## Что здесь лежит
 
@@ -9,11 +8,11 @@
 | --- | --- | --- | --- | --- |
 | `traffic-jam/` | «ПРОБКА» — головоломка с парковкой под Яндекс Игры | React 18 + Vite 6 + TypeScript | <https://irichi-star.github.io/probka/> | Готово к загрузке в черновик Консоли разработчика |
 
-Отдельные репозитории, которые пока живут вне этой папки:
+Отдельный репозиторий тренажёра ПДД:
 
 | Путь | Проект | Репозиторий |
 | --- | --- | --- |
-| `D:\PDD\irichi-PDD` | Тренажёр ПДД (билеты, экзамен, блиц, марафон) | <https://github.com/Irichi-star/irichi-PDD> |
+| `D:\PDD` | Тренажёр ПДД (билеты, экзамен, блиц, марафон) | <https://github.com/Irichi-star/irichi-PDD> |
 
 ## Правила папки
 
@@ -29,7 +28,7 @@
 ## Как добавить новый проект
 
 ```powershell
-cd D:\PROJECTS
+cd D:\probka
 New-Item -ItemType Directory my-project
 Copy-Item _template\README.md my-project\README.md
 cd my-project
@@ -43,7 +42,7 @@ npm install
 ## Команды по проектам
 
 ```powershell
-cd D:\PROJECTS\traffic-jam
+cd D:\probka\traffic-jam
 npm install
 npm run dev      # http://localhost:5174
 npm test         # 65 проверок логики
@@ -63,7 +62,7 @@ npm run build    # dist/ для загрузки в Яндекс Игры
 Pages уже включён (Settings → Pages → Source: GitHub Actions). Сборка использует
 относительные пути, поэтому нормально живёт в подпапке `/projects/`.
 
-## Архив прошлых рабочих файлов
+## Расположение проектов
 
-`D:\PDD\` остаётся как есть: там `irichi-PDD` со своим репозиторием, пустая `PDD2`
-и `_scratch` с логами текущих сессий (в git не входит).
+- Игра «ПРОБКА» — этот репозиторий: `D:\probka` (приложение в `traffic-jam/`).
+- Тренажёр ПДД — отдельный репозиторий: `D:\PDD` (<https://github.com/Irichi-star/irichi-PDD>).
